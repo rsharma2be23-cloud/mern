@@ -34,5 +34,8 @@ app.post('/create-post', upload.single("image"), async (req, res) => {
   });
 });
 
+app.get("/posts", async (req, res) => {
+
+});
 // Export this app/router
 module.exports = app;
