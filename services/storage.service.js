@@ -1,7 +1,7 @@
-const ImageKit=require("@imagekit/nodejs")
+const {ImageKit}=require("@imagekit/nodejs")
 
 const imagekit=new ImageKit({
-  privateKey:"private_e0QLQPbBl1vxseKFf4+ePzW+XpM="
+  privateKey:process.env.IMAGEKIT_PRIVATE_KEY
 
 })
 

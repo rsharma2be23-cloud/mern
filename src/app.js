@@ -1,22 +1,38 @@
-const express=require('express');
-const multer=require('multer');
-const uploadFile = require('../services/storage.service');
-const app=express();
-app.use(express.json());
+const express = require('express'); // Express framework
+const multer = require('multer'); // Handles file uploads
+const uploadFile = require('../services/storage.service'); // Uploads image to ImageKit
+const postModel = require("./models/post.model"); // MongoDB Post model
 
-const upload=multer({storage:multer.memoryStorage()})
- 
-app.post('/create-post',upload.single("image"),async(req,res)=>{
-  console.log(req.body);
-  console.log(req.file);
+const app = express();
 
-  const result=await uploadFile(req.file.buffer)
+app.use(express.json()); // Parses JSON request body
 
-  console.log(result);
+// Store uploaded files in RAM as a Buffer
+const upload = multer({
+  storage: multer.memoryStorage()
+});
 
-  
-})
+// Create a new post
+app.post('/create-post', upload.single("image"), async (req, res) => {
 
+  console.log(req.body); // Caption and other text fields
+  console.log(req.file); // Uploaded image details
 
-module.exports=app;
+  // Upload image to ImageKit
+  const result = await uploadFile(req.file.buffer);
 
+  // Save image URL and caption in MongoDB
+  const post = await postModel.create({
+    image: result.url,
+    caption: req.body.caption
+  });
+
+  // Send success response
+  return res.status(201).json({
+    message: "Post created successfully",
+    post
+  });
+});
+
+// Export this app/router
+module.exports = app;
